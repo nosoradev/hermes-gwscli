@@ -222,7 +222,7 @@ to this repo:
 ..\hermes-agent\.venv\Scripts\python.exe -m pytest -q
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same tests on Ubuntu and Windows against a fresh
+CI (`.github/workflows/ci.yml`) runs the same tests on Ubuntu, macOS and Windows against a fresh
 hermes-agent checkout.
 
 ## License

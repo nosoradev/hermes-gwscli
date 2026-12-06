@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       # Side by side, not nested: the plugin-validator test scans the whole plugin
       # directory, and a hermes-agent checkout plus its venv inside it stalls it.
