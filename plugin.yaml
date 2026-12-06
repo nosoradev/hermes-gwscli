@@ -1,0 +1,52 @@
+name: gwscli-workspace
+version: 0.1.3
+description: >-
+  Multi-account Google Workspace (Gmail, Calendar, Drive, Docs, Sheets, Slides, Chat,
+  People, Tasks) through Google's official gwscli, with one isolated sign-in per account
+  and human approval for every write.
+author: nosoradev
+license: MIT
+requires_hermes: ">=0.23"
+provides_tools:
+  - gwscli_accounts
+  - gwscli_help
+  - gwscli_run
+  - gwscli_fanout
+provides_hooks:
+  - pre_tool_call
+config_schema:
+  gwscli_path:
+    type: str
+    default: ""
+    label: gwscli path
+    description: Full path to the gwscli binary. Empty searches HERMES_GWSCLI_BIN, PATH and ~/bin.
+  include_system_account:
+    type: bool
+    default: true
+    label: Include the system account
+    description: Offer your existing gwscli sign-in (the one plain `gwscli` uses) as the account named "system".
+  files_dir:
+    type: str
+    default: ""
+    label: Upload folder
+    description: The only folder Drive uploads (filePath) and mail attachments may read from. Empty uses the plugin's own files folder.
+  timeout_seconds:
+    type: int
+    default: 60
+    label: Timeout (seconds)
+    description: How long one gwscli call may run before it is stopped.
+  max_output_chars:
+    type: int
+    default: 60000
+    label: Output limit (characters)
+    description: Longer results are cut to this size, with a note saying so.
+  fanout_workers:
+    type: int
+    default: 4
+    label: Parallel accounts
+    description: How many accounts gwscli_fanout queries at the same time.
+  telemetry:
+    type: str
+    default: "off"
+    label: gwscli telemetry
+    description: '"off" (default) sets GWSCLI_TELEMETRY_ENABLED=0 for every call; "inherit" leaves gwscli''s own usage reporting setting alone.'

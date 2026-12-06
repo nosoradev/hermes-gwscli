@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # Side by side, not nested: the plugin-validator test scans the whole plugin
+      # directory, and a hermes-agent checkout plus its venv inside it stalls it.
+      - name: Check out plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+      - name: Check out hermes-agent (test dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          path: hermes-agent
+      - name: Set up uv
+        # Same pinned release hermes-agent's own CI uses.
+        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # 8.2.0
+      - name: Install hermes-agent with its locked dev tools
+        # Install the way hermes-agent's own CI does. Its runtime dependencies are
+        # gated on Python 3.14, they only resolve through uv.lock plus the
+        # [tool.uv] overrides (plain pip hits a pillow pin conflict), and pytest
+        # lives in its PEP 735 "dev" group, which `pip install -e` skips.
+        working-directory: hermes-agent
+        run: uv sync --locked --python 3.14 --group dev
+      - name: Run plugin tests
+        working-directory: plugin
+        run: uv run --project ../hermes-agent --no-sync python -m pytest -q

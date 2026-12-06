@@ -1,0 +1,30 @@
+# No [build-system] on purpose (same reason as hermes-agent-vibe-plugin): Hermes's plugin
+# manager builds one environment from every profile's copy of the plugin, and a buildable
+# plugin's [project].name would collide during `uv lock` when two profiles hold different
+# versions. Hermes loads the plugin from its folder; nothing here needs to be built.
+
+[project]
+name = "hermes-gwscli-workspace"
+version = "0.1.3"
+description = "Multi-account Google Workspace plugin for Hermes Agent, built on Google's official gwscli"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.entry-points."hermes_agent.plugins"]
+gwscli-workspace = "gwscli_workspace"
+
+[tool.setuptools]
+packages = ["gwscli_workspace"]
+
+[tool.setuptools.package-dir]
+gwscli_workspace = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Run from the repo root with the hermes-agent venv's python (see README).
+# importlib mode: the repo root doubles as the plugin package (its __init__.py), which
+# breaks default "prepend" collection. confcutdir keeps the root off the collector chain.
+addopts = "--import-mode=importlib --confcutdir=tests"
